@@ -33,7 +33,10 @@ func (s *Server) platformRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /v1/plan", s.merchant(s.getPlan))
 	mux.Handle("GET /v1/fees/quote", s.merchant(s.feeQuote))
 
-	// admin: merchants, plans, audit
+	// admin: merchant applications, merchants, plans, audit
+	mux.Handle("GET /admin/applications", s.admin(s.listApplications))
+	mux.Handle("PATCH /admin/applications/{id}", s.admin(s.updateApplication))
+	mux.Handle("POST /admin/applications/{id}/approve", s.admin(s.approveApplication))
 	mux.Handle("POST /admin/merchants", s.admin(s.createMerchant))
 	mux.Handle("GET /admin/merchants", s.admin(s.listMerchants))
 	mux.Handle("GET /admin/merchants/{id}", s.admin(s.adminGetMerchant))
