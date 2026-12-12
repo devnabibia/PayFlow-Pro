@@ -3,6 +3,7 @@ package api
 
 import (
 	"context"
+	_ "embed"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -31,6 +32,9 @@ import (
 	"github.com/example/payflow/internal/webhook"
 )
 
+//go:embed dashboard.html
+var dashboardHTML []byte
+
 type Server struct {
 	DB        *sql.DB
 	Payments  *payments.Service
@@ -55,6 +59,11 @@ func (s *Server) plans() *pricing.Store {
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(dashboardHTML)
+	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /readyz", s.ready)
 
