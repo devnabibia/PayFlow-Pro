@@ -41,9 +41,9 @@ jobs:
           docker compose up --build -d
           for i in $(seq 1 60); do curl -fsS localhost:8080/readyz && break; sleep 1; done
       - name: demo walkthrough
-        run: ./scripts/demo.sh
+        run: bash scripts/demo.sh
       - name: crash test (kill -9 Postgres mid-burst)
-        run: ./scripts/chaos.sh 30
+        run: bash scripts/chaos.sh 30
       - name: logs on failure
         if: failure()
         run: docker compose logs --no-color
