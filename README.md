@@ -93,7 +93,7 @@ go run .
 Requires Go 1.22+ and a PostgreSQL server. With no configuration PayFlow connects to
 `postgres://payflow:payflow@localhost:5432/payflow`, **creates the database if missing**, migrates it, and serves on `:8080`
 with simulated M-Pesa and bank. No Postgres? `docker run -d --name payflow-pg -e POSTGRES_USER=payflow -e POSTGRES_PASSWORD=payflow -p 5432:5432 postgres:16`.
-Configuration goes in a `.env` file (copy `.env.example`); real environment variables win. Flags: `-role=api|worker|all`.
+Configuration goes in a `.env` file (copy `.env.example`); real environment variables win. For an existing shared Postgres database, set `DB_SCHEMA` to a dedicated schema (PayFlow-Pro uses `payflow_pro` on the shared Supabase `payflow` project); its migrations and tables are then created there instead of `public`. Flags: `-role=api|worker|all`.
 
 ### Docker
 ```bash
