@@ -46,7 +46,7 @@ func Open(ctx context.Context, rawURL string) (*sql.DB, error) {
 		u.RawQuery = q.Encode()
 		rawURL = u.String()
 	}
-		d, err := sql.Open("postgres", rawURL)
+	d, err := sql.Open("postgres", rawURL)
 	if err != nil {
 		return nil, err
 	}
