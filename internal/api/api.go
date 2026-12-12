@@ -35,6 +35,9 @@ import (
 //go:embed dashboard.html
 var dashboardHTML []byte
 
+//go:embed operator.html
+var operatorHTML []byte
+
 type Server struct {
 	DB        *sql.DB
 	Payments  *payments.Service
@@ -63,6 +66,11 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(dashboardHTML)
+	})
+	mux.HandleFunc("GET /operator", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(operatorHTML)
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /readyz", s.ready)
