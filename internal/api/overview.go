@@ -19,10 +19,10 @@ func (s *Server) adminOverview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]int64{
-		"total_merchants": total,
-		"active_merchants": active,
+		"total_merchants":       total,
+		"active_merchants":      active,
 		"pending_kyc_merchants": pending,
-		"suspended_merchants": suspended,
-		"closed_merchants": closed,
+		"suspended_merchants":   suspended,
+		"closed_merchants":      closed,
 	})
 }
