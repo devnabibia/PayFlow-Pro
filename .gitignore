@@ -1,0 +1,5 @@
+bin/
+.env
+*.test
+dump.rdb
+__pycache__/

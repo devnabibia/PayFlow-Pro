@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: payflow
+      POSTGRES_PASSWORD: payflow
+      POSTGRES_DB: payflow
+    ports: ["127.0.0.1:${PG_PORT:-5432}:5432"]   # localhost only; override if 5432 is taken
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  payflow:
+    build: .
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://payflow:payflow@postgres:5432/payflow?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_TOKEN: dev-admin-token
+      CALLBACK_SECRET: dev-callback-secret
+      PUBLIC_BASE_URL: http://localhost:8080   # the simulators call back into this same process
+      PROVIDER_MODE: sim                       # "daraja" uses the real M-Pesa sandbox (see README)
+      # CALLBACK_ALLOWED_CIDRS: "196.201.214.0/24"   # restrict who may call the callback URL
+      ALLOW_PRIVATE_WEBHOOKS: "true"           # dev only: lets webhooks target host.docker.internal / localhost
+      # Simulator behaviour (probabilities). Set to 0 for a calm demo.
+      SIM_FAIL_RATE: "0.10"
+      SIM_DUPLICATE_RATE: "0.10"
+      SIM_DROP_RATE: "0.05"
+    ports: ["8080:8080"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:

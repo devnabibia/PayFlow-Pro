@@ -1,0 +1,50 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: payflow, POSTGRES_PASSWORD: payflow, POSTGRES_DB: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U payflow" --health-interval 2s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://payflow:payflow@localhost:5432/postgres?sslmode=disable
+      TEST_REDIS_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod, cache: true }
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - name: tests (race detector)
+        run: go test -race -count=1 ./...
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and start the stack
+        run: |
+          docker compose up --build -d
+          for i in $(seq 1 60); do curl -fsS localhost:8080/readyz && break; sleep 1; done
+      - name: demo walkthrough
+        run: ./scripts/demo.sh
+      - name: crash test (kill -9 Postgres mid-burst)
+        run: ./scripts/chaos.sh 30
+      - name: logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - run: docker compose down -v
