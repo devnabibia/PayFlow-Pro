@@ -93,6 +93,7 @@ func (s *Server) Handler() http.Handler {
 
 	// Admin API
 	s.platformRoutes(mux)
+	mux.Handle("GET /admin/overview", s.admin(s.adminOverview))
 	mux.Handle("GET /admin/ledger/invariants", s.admin(s.invariants))
 	mux.Handle("POST /admin/reconciliation/statements/{provider}", s.admin(s.ingestStatement))
 	mux.Handle("POST /admin/reconciliation/run", s.admin(s.runRecon))
