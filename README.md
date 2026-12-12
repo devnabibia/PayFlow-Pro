@@ -116,6 +116,10 @@ Create a Daraja app; expose the server (e.g. `ngrok http 8080`); set `PROVIDER_M
 `PUBLIC_BASE_URL`. For **payouts, settlements and refunds on M-Pesa** also set `MPESA_INITIATOR_NAME`, `MPESA_INITIATOR_PASSWORD`
 and `MPESA_CERT_PATH` (Safaricom's public certificate). Without them M-Pesa payouts/refunds are refused up front rather than left stuck.
 
+## Merchant dashboard
+
+The embedded merchant console is served from the API root (`/`) on the same origin, so no separate frontend service is required. Open `http://localhost:8080/` (or your deployed API URL), paste a merchant API key, and view the available balance, recent payments, wallet ledger entries and webhook endpoints. The key is stored in the browser's local storage for convenience; use a dedicated read-scoped key where possible and sign out on shared devices. The console calls the existing merchant API and does not bypass API authentication.
+
 ## API
 
 Merchant endpoints use `Authorization: Bearer <api key>`; `/admin/*` uses the admin token. Money is in **minor units** (150000 = KES 1,500.00).
@@ -200,7 +204,7 @@ settlement retry cap keyed on creation time instead of settlement day · startup
 * M-Pesa B2C results arrive only by callback (no synchronous status API is used); a lost callback leaves the payment `processing` and is flagged after 15 minutes.
 * Daraja does not sign callbacks: the callback URL carries a secret token. Add Safaricom's source IP ranges to `CALLBACK_ALLOWED_CIDRS`.
 * Monitoring thresholds are sensible defaults, not a compliance programme; concurrent requests can each slip just under a velocity threshold.
-* No web dashboard: it is an API, reports and metrics.
+* The embedded merchant dashboard is an initial operational console; merchant onboarding, customer checkout, and a full operator console remain separate build phases.
 
 ## Layout
 ```
