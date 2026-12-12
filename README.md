@@ -116,6 +116,13 @@ Create a Daraja app; expose the server (e.g. `ngrok http 8080`); set `PROVIDER_M
 `PUBLIC_BASE_URL`. For **payouts, settlements and refunds on M-Pesa** also set `MPESA_INITIATOR_NAME`, `MPESA_INITIATOR_PASSWORD`
 and `MPESA_CERT_PATH` (Safaricom's public certificate). Without them M-Pesa payouts/refunds are refused up front rather than left stuck.
 
+## Merchant onboarding
+
+- Public application page: `GET /onboard`.
+- Public plan list: `GET /v1/onboarding/plans`.
+- Submit an application: `POST /v1/onboarding/applications`.
+- Applications are stored separately from merchant accounts with status `submitted`; no API key or payment capability is issued until an operator reviews and approves the application.
+
 ## Merchant dashboard
 
 The embedded merchant console is served from the API root (`/`) on the same origin, so no separate frontend service is required. Open `http://localhost:8080/` (or your deployed API URL), paste a merchant API key, and view the available balance, recent payments, wallet ledger entries and webhook endpoints. The console also supports creating/revoking scoped API keys (new secrets are shown once) and updating the merchant contact email and duplicate-collection refund preference. The key is stored in the browser's local storage for convenience; use a dedicated read-scoped key where possible and sign out on shared devices. The console calls the existing merchant API and does not bypass API authentication.
