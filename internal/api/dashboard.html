@@ -27,7 +27,7 @@
 <script>
 const $=id=>document.getElementById(id);let apiKey=localStorage.getItem('payflow_merchant_key')||'';let payments=[];
 const money=n=>'KES '+(Number(n||0)/100).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=v=>String(v??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const pick=(o,...keys)=>{for(const k of keys)if(o&&o[k]!==undefined&&o[k]!==null)return o[k];return ''};
 function rows(target,data,kind){const el=$(target);if(!data||!data.length){el.innerHTML='<tr><td colspan="5" class="empty">No records found.</td></tr>';return}
 el.innerHTML=data.map(x=>{let rawStatus=String(pick(x,'status','state')||'recorded').toLowerCase(),status=esc(rawStatus),statusClass=rawStatus.includes('fail')?'failed':rawStatus.includes('pending')||rawStatus.includes('process')?'pending':'',amount=pick(x,'amount','gross_amount','value'),date=pick(x,'created_at','createdAt','date'),ref=pick(x,'id','reference','payment_id');return '<tr><td>'+esc(ref||'—')+'</td><td>'+money(amount)+'</td><td>'+esc(pick(x,'provider','rail')||'—')+'</td><td><span class="status '+statusClass+'">'+status+'</span></td><td>'+esc(date?new Date(date).toLocaleString():'—')+'</td></tr>'}).join('')}
