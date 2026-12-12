@@ -26,6 +26,7 @@ func (s *Server) opsRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /admin/alerts", s.admin(s.adminAlerts))
 	mux.Handle("POST /admin/alerts/{id}/ack", s.admin(s.alertAction("acknowledged")))
 	mux.Handle("POST /admin/alerts/{id}/resolve", s.admin(s.alertAction("resolved")))
+	mux.Handle("GET /admin/invoices", s.admin(s.listAdminInvoices))
 	mux.Handle("POST /admin/billing/run", s.admin(s.runBilling))
 	mux.Handle("POST /admin/invoices/{id}/void", s.admin(s.voidInvoice))
 }
