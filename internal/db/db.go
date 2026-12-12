@@ -26,6 +26,53 @@ var migrationFS embed.FS
 // server is up but the target database doesn't exist yet, it creates it (this is what
 // lets a bare `go run .` work against a fresh local Postgres).
 func Open(ctx context.Context, rawURL string) (*sql.DB, error) {
+	// DB_SCHEMA isolates this application when sharing a PostgreSQL database.
+	// Keep public in the search path for built-in extensions and shared objects.
+	if schema := strings.TrimSpace(os.Getenv("DB_SCHEMA")); schema != "" && schema != "public" {
+		if !regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,62}// Package db contains connection, migration and transaction helpers.
+package db
+
+import (
+	"context"
+	"database/sql"
+	"embed"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/url"
+	"os"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/lib/pq"
+)
+
+//go:embed migrations/*.sql
+var migrationFS embed.FS
+
+// Open connects to Postgres, waiting up to DB_WAIT_SECONDS (default 10) for it to accept connections. If the
+// server is up but the target database doesn't exist yet, it creates it (this is what
+// lets a bare `go run .` work against a fresh local Postgres).
+).MatchString(schema) {
+			return nil, fmt.Errorf("invalid DB_SCHEMA %q", schema)
+		}
+		u, parseErr := url.Parse(rawURL)
+		if parseErr != nil {
+			return nil, fmt.Errorf("parse DATABASE_URL: %w", parseErr)
+		}
+		q := u.Query()
+		options := strings.TrimSpace(q.Get("options"))
+		searchPath := "-csearch_path=" + schema + ",public"
+		if options != "" {
+			searchPath = options + " " + searchPath
+		}
+		q.Set("options", searchPath)
+		u.RawQuery = q.Encode()
+		rawURL = u.String()
+	}
 	d, err := sql.Open("postgres", rawURL)
 	if err != nil {
 		return nil, err
