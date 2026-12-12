@@ -219,8 +219,8 @@ func (s *Server) merchant(h func(http.ResponseWriter, *http.Request, string)) ht
 			s.serverError(w, err)
 			return
 		}
-		if pr.Status == "closed" {
-			writeErr(w, 403, "merchant_closed", "this merchant account is closed")
+		if pr.Status != "active" {
+			writeErr(w, 403, "merchant_not_active", "this merchant account is not active")
 			return
 		}
 		if pr.Scope == "read" && r.Method != http.MethodGet && r.Method != http.MethodHead {
