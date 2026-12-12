@@ -118,7 +118,7 @@ and `MPESA_CERT_PATH` (Safaricom's public certificate). Without them M-Pesa payo
 
 ## Merchant dashboard
 
-The embedded merchant console is served from the API root (`/`) on the same origin, so no separate frontend service is required. Open `http://localhost:8080/` (or your deployed API URL), paste a merchant API key, and view the available balance, recent payments, wallet ledger entries and webhook endpoints. The key is stored in the browser's local storage for convenience; use a dedicated read-scoped key where possible and sign out on shared devices. The console calls the existing merchant API and does not bypass API authentication.
+The embedded merchant console is served from the API root (`/`) on the same origin, so no separate frontend service is required. Open `http://localhost:8080/` (or your deployed API URL), paste a merchant API key, and view the available balance, recent payments, wallet ledger entries and webhook endpoints. The console also supports creating/revoking scoped API keys (new secrets are shown once) and updating the merchant contact email and duplicate-collection refund preference. The key is stored in the browser's local storage for convenience; use a dedicated read-scoped key where possible and sign out on shared devices. The console calls the existing merchant API and does not bypass API authentication.
 
 ## API
 
