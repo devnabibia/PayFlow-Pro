@@ -120,6 +120,10 @@ and `MPESA_CERT_PATH` (Safaricom's public certificate). Without them M-Pesa payo
 
 The embedded merchant console is served from the API root (`/`) on the same origin, so no separate frontend service is required. Open `http://localhost:8080/` (or your deployed API URL), paste a merchant API key, and view the available balance, recent payments, wallet ledger entries and webhook endpoints. The console also supports creating/revoking scoped API keys (new secrets are shown once) and updating the merchant contact email and duplicate-collection refund preference. The key is stored in the browser's local storage for convenience; use a dedicated read-scoped key where possible and sign out on shared devices. The console calls the existing merchant API and does not bypass API authentication.
 
+## Platform operator console
+
+The separate operator console is available at `/operator` on the same API origin. Sign in with the server-side `ADMIN_TOKEN` (the token is held in session storage in that browser tab). Operators can review merchant status, approve pending-KYC merchants, suspend/reactivate accounts, create pending merchant accounts, inspect plans, and review the immutable audit log. Merchant creation displays its API key once; copy it securely. The console does not expose raw settlement destinations or allow editing plan pricing in this initial version. All privileged mutations use the authenticated `/admin/*` API and are audited.
+
 ## API
 
 Merchant endpoints use `Authorization: Bearer <api key>`; `/admin/*` uses the admin token. Money is in **minor units** (150000 = KES 1,500.00).
