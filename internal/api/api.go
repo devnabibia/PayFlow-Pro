@@ -4,10 +4,10 @@ package api
 import (
 	"context"
 	"crypto/rand"
-	_ "embed"
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
