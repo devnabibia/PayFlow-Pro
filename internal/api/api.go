@@ -219,12 +219,23 @@ func (s *Server) merchant(h func(http.ResponseWriter, *http.Request, string)) ht
 			s.serverError(w, err)
 			return
 		}
-		if pr.Status != "active" {
+		// Closed accounts are fully blocked. Pending and suspended merchants may
+		// inspect their existing data, but only active merchants can mutate it.
+		if pr.Status == "closed" {
+			writeErr(w, 403, "merchant_closed", "this merchant account is closed")
+			return
+		}
+		isRead := r.Method == http.MethodGet || r.Method == http.MethodHead
+		if pr.Scope == "read" && !isRead {
+			writeErr(w, 403, "read_only_key", "this API key can only read")
+			return
+		}
+		if pr.Status != "active" && !isRead {
 			writeErr(w, 403, "merchant_not_active", "this merchant account is not active")
 			return
 		}
-		if pr.Scope == "read" && r.Method != http.MethodGet && r.Method != http.MethodHead {
-			writeErr(w, 403, "read_only_key", "this API key can only read")
+		if pr.Status != "active" && pr.Status != "pending_kyc" && pr.Status != "suspended" {
+			writeErr(w, 403, "merchant_not_active", "this merchant account is not active")
 			return
 		}
 		if s.Cfg.RateLimitPerMin > 0 {
