@@ -3,8 +3,8 @@ package api
 
 import (
 	"context"
-	_ "embed"
 	"crypto/rand"
+	_ "embed"
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
