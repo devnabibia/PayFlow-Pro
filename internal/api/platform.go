@@ -20,6 +20,10 @@ import (
 )
 
 func (s *Server) platformRoutes(mux *http.ServeMux) {
+	// public merchant onboarding
+	mux.HandleFunc("GET /v1/onboarding/plans", s.onboardingPlans)
+	mux.HandleFunc("POST /v1/onboarding/applications", s.submitOnboardingApplication)
+
 	// merchant self-service
 	mux.Handle("GET /v1/merchant", s.merchant(s.getMerchant))
 	mux.Handle("PATCH /v1/merchant", s.merchant(s.patchMerchant))
