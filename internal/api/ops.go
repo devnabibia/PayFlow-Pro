@@ -247,6 +247,55 @@ func (s *Server) getInvoice(w http.ResponseWriter, r *http.Request, merchantID s
 	writeJSON(w, 200, inv)
 }
 
+// listAdminInvoices exposes subscription invoice status to platform operators.
+func (s *Server) listAdminInvoices(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	rows, err := s.DB.QueryContext(r.Context(), `
+		SELECT id::text, merchant_id, period, plan_id, currency, subscription_fee,
+		       transaction_fees, status, attempts, issued_at, paid_at
+		  FROM invoices
+		 WHERE ($1 = '' OR period = $1) AND ($2 = '' OR status = $2)
+		 ORDER BY issued_at DESC, merchant_id
+		 LIMIT $3`, q.Get("period"), q.Get("status"), limitParam(r))
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	defer rows.Close()
+	type invoiceRow struct {
+		ID              string     `json:"id"`
+		MerchantID      string     `json:"merchant_id"`
+		Period          string     `json:"period"`
+		PlanID          string     `json:"plan_id"`
+		Currency        string     `json:"currency"`
+		SubscriptionFee int64      `json:"subscription_fee"`
+		TransactionFees int64      `json:"transaction_fees"`
+		Status          string     `json:"status"`
+		Attempts        int        `json:"attempts"`
+		IssuedAt        time.Time  `json:"issued_at"`
+		PaidAt          *time.Time `json:"paid_at,omitempty"`
+	}
+	out := []invoiceRow{}
+	for rows.Next() {
+		var x invoiceRow
+		var paid sql.NullTime
+		if err := rows.Scan(&x.ID, &x.MerchantID, &x.Period, &x.PlanID, &x.Currency,
+			&x.SubscriptionFee, &x.TransactionFees, &x.Status, &x.Attempts, &x.IssuedAt, &paid); err != nil {
+			s.serverError(w, err)
+			return
+		}
+		if paid.Valid {
+			x.PaidAt = &paid.Time
+		}
+		out = append(out, x)
+	}
+	if err := rows.Err(); err != nil {
+		s.serverError(w, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"data": out})
+}
+
 func (s *Server) runBilling(w http.ResponseWriter, r *http.Request) {
 	period := r.URL.Query().Get("period")
 	if period == "" {
