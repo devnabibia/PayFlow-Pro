@@ -129,7 +129,7 @@ The embedded merchant console is served from the API root (`/`) on the same orig
 
 ## Platform operator console
 
-The separate operator console is available at `/operator` on the same API origin. Sign in with the server-side `ADMIN_TOKEN` (the token is held in session storage in that browser tab). Operators can review merchant status, approve pending-KYC merchants, suspend/reactivate accounts, create pending merchant accounts, inspect plans, and review the immutable audit log. Merchant creation displays its API key once; copy it securely. The console does not expose raw settlement destinations or allow editing plan pricing in this initial version. All privileged mutations use the authenticated `/admin/*` API and are audited.
+The separate operator console is available at `/operator` on the same API origin. Sign in with the server-side `ADMIN_TOKEN` (the token is held in session storage in that browser tab). Operators can review merchant status, approve pending-KYC merchants, suspend/reactivate accounts, create pending merchant accounts, inspect plans, review onboarding applications, and inspect the immutable audit log. The Billing tab lists subscription invoices, runs a selected monthly billing period, and allows an operator to void an open invoice; billing runs and invoice voids are audited. Merchant creation displays its API key once; copy it securely. The console does not expose raw settlement destinations or allow editing plan pricing. All privileged mutations use the authenticated `/admin/*` API.
 
 ## API
 
@@ -146,7 +146,7 @@ Merchant endpoints use `Authorization: Bearer <api key>`; `/admin/*` uses the ad
 | Webhooks | `POST/GET /v1/webhook-endpoints` · `GET /v1/webhook-deliveries` · `POST /v1/webhook-deliveries/{id}/retry` |
 | Provider callbacks | `POST /v1/callbacks/{provider}/{token}` |
 | Admin: merchants | `GET /admin/overview` · `POST/GET /admin/merchants` · `GET/PATCH /admin/merchants/{id}` · `GET /admin/audit-log` |
-| Admin: pricing | `GET /admin/plans` · `PUT /admin/plans/{id}` · `POST /admin/billing/run?period=YYYY-MM` · `POST /admin/invoices/{id}/void` |
+| Admin: pricing | `GET /admin/plans` · `PUT /admin/plans/{id}` · `GET /admin/invoices?period=YYYY-MM` · `POST /admin/billing/run?period=YYYY-MM` · `POST /admin/invoices/{id}/void` |
 | Admin: operations | `POST /admin/settlements/run` · `POST /admin/payments/{id}/void` · `GET /admin/reports/platform` |
 | Admin: risk & recon | `GET /admin/alerts` · `POST /admin/alerts/{id}/ack\|resolve` · `GET /admin/ledger/invariants` · `/admin/reconciliation/*` |
 | Ops | `GET /metrics` (admin) · `/healthz` · `/readyz` |
@@ -196,7 +196,7 @@ Schedulers (minutes; `0` disables): settlement, billing, monitoring, invariants,
   in the sandbox before you rely on it.
 * The Docker run used locally built stand-in base images under the real tags (no route to Docker Hub from the build sandbox); your first
   `docker compose up --build` against the real images is still the final test.
-* `.github/workflows/ci.yml` has never executed; `scripts/demo.ps1` has never been run.
+* `.github/workflows/ci.yml` runs the automated checks on pushes; `scripts/demo.ps1` has not been run.
 * The simulators keep their state in memory; after a restart, reconciliation will flag payments the "provider" forgot.
 
 <details><summary>Bugs found by testing and fixed</summary>
@@ -215,7 +215,7 @@ settlement retry cap keyed on creation time instead of settlement day · startup
 * M-Pesa B2C results arrive only by callback (no synchronous status API is used); a lost callback leaves the payment `processing` and is flagged after 15 minutes.
 * Daraja does not sign callbacks: the callback URL carries a secret token. Add Safaricom's source IP ranges to `CALLBACK_ALLOWED_CIDRS`.
 * Monitoring thresholds are sensible defaults, not a compliance programme; concurrent requests can each slip just under a velocity threshold.
-* The embedded merchant dashboard is an initial operational console; merchant onboarding, customer checkout, and a full operator console remain separate build phases.
+* The embedded merchant dashboard is an initial operational console. Merchant onboarding and the platform operator console are available; a hosted customer checkout experience remains a separate build phase.
 
 ## Layout
 ```
