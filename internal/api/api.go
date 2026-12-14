@@ -82,6 +82,7 @@ func (s *Server) Handler() http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(operatorHTML)
 	})
+	mux.HandleFunc("POST /admin/auth/login", s.ownerLogin)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /readyz", s.ready)
 
@@ -254,8 +255,9 @@ func (s *Server) merchant(h func(http.ResponseWriter, *http.Request, string)) ht
 func (s *Server) admin(h http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		tok := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if subtle.ConstantTimeCompare([]byte(tok), []byte(s.Cfg.AdminToken)) != 1 {
-			writeErr(w, 401, "unauthorized", "admin token required")
+		masterOK := tok != "" && subtle.ConstantTimeCompare([]byte(tok), []byte(s.Cfg.AdminToken)) == 1
+		if !masterOK && !s.validOwnerSession(tok) {
+			writeErr(w, 401, "unauthorized", "owner sign-in required")
 			return
 		}
 		h(w, r)
