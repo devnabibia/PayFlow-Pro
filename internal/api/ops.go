@@ -18,6 +18,9 @@ func (s *Server) opsRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /v1/reports/transactions.csv", s.merchant(s.transactionsCSV))
 	mux.Handle("GET /v1/settlements", s.merchant(s.listSettlements))
 	mux.Handle("GET /v1/alerts", s.merchant(s.merchantAlerts))
+	mux.Handle("GET /v1/notifications", s.merchant(s.listNotifications))
+	mux.Handle("PATCH /v1/notifications/{id}/read", s.merchant(s.markNotificationRead))
+	mux.Handle("POST /v1/notifications/read-all", s.merchant(s.markAllNotificationsRead))
 	mux.Handle("GET /v1/invoices", s.merchant(s.listInvoices))
 	mux.Handle("GET /v1/invoices/{id}", s.merchant(s.getInvoice))
 
