@@ -65,7 +65,7 @@ func Load() Config {
 		HTTPAddr:       env("HTTP_ADDR", ":8080"),
 		DatabaseURL:    env("DATABASE_URL", "postgres://payflow:payflow@localhost:5432/payflow?sslmode=disable"),
 		RedisURL:       env("REDIS_URL", ""),
-		AdminToken:     env("ADMIN_TOKEN", "dev-admin-token"),
+		AdminToken:     env("ADMIN_TOKEN", "dev-admin-token"),\n\t\tOwnerEmail:     env("OWNER_EMAIL", ""),\n\t\tOwnerPassword:  env("OWNER_PASSWORD", ""),
 		CallbackSecret: env("CALLBACK_SECRET", "dev-callback-secret"),
 		PublicBaseURL:  strings.TrimRight(env("PUBLIC_BASE_URL", "http://localhost:8080"), "/"),
 		Currency:       env("CURRENCY", "KES"),
