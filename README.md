@@ -142,7 +142,7 @@ Merchant endpoints use `Authorization: Bearer <api key>`; `/admin/*` uses the ad
 | Money views | `GET /v1/balance` · `GET /v1/wallet/entries` · `GET /v1/settlements` |
 | Reports | `GET /v1/reports/settlement?from&to` · `GET /v1/reports/transactions.csv?from&to` |
 | Pricing | `GET /v1/plan` · `GET /v1/fees/quote?provider&amount[&kind]` · `GET /v1/invoices[/{id}]` |
-| Account | `GET/PATCH /v1/merchant` · `POST/GET /v1/api-keys` · `DELETE /v1/api-keys/{id}` · `GET /v1/alerts` |
+| Account | `GET/PATCH /v1/merchant` · `POST/GET /v1/api-keys` · `DELETE /v1/api-keys/{id}` · `GET /v1/alerts` · `GET /v1/notifications[?unread=true&limit=25]` · `PATCH /v1/notifications/{id}/read` · `POST /v1/notifications/read-all` |
 | Webhooks | `POST/GET /v1/webhook-endpoints` · `GET /v1/webhook-deliveries` · `POST /v1/webhook-deliveries/{id}/retry` |
 | Provider callbacks | `POST /v1/callbacks/{provider}/{token}` |
 | Admin: merchants | `GET /admin/overview` · `POST/GET /admin/merchants` · `GET/PATCH /admin/merchants/{id}` · `GET /admin/audit-log` |
