@@ -16,6 +16,8 @@ type Config struct {
 	DatabaseURL    string
 	RedisURL       string // optional; empty disables Redis (Postgres stays source of truth)
 	AdminToken     string
+	OwnerEmail     string
+	OwnerPassword  string
 	CallbackSecret string
 	PublicBaseURL  string // where providers can reach us, e.g. https://abc.ngrok.app
 
@@ -65,7 +67,9 @@ func Load() Config {
 		HTTPAddr:       env("HTTP_ADDR", ":8080"),
 		DatabaseURL:    env("DATABASE_URL", "postgres://payflow:payflow@localhost:5432/payflow?sslmode=disable"),
 		RedisURL:       env("REDIS_URL", ""),
-		AdminToken:     env("ADMIN_TOKEN", "dev-admin-token"),\n\t\tOwnerEmail:     env("OWNER_EMAIL", ""),\n\t\tOwnerPassword:  env("OWNER_PASSWORD", ""),
+		AdminToken:     env("ADMIN_TOKEN", "dev-admin-token"),
+		OwnerEmail:     env("OWNER_EMAIL", ""),
+		OwnerPassword:  env("OWNER_PASSWORD", ""),
 		CallbackSecret: env("CALLBACK_SECRET", "dev-callback-secret"),
 		PublicBaseURL:  strings.TrimRight(env("PUBLIC_BASE_URL", "http://localhost:8080"), "/"),
 		Currency:       env("CURRENCY", "KES"),
