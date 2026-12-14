@@ -121,6 +121,22 @@ func Run(ctx context.Context, db *sql.DB, log *slog.Logger, period, currency str
 			res.Issued++
 			metrics.Default.Inc("payflow_invoices_issued_total")
 		}
+
+		// Keep an in-app reminder available to the merchant. The stable key makes
+		// hourly billing runs idempotent and does not create duplicate inbox items.
+		var invoiceID string
+		var invoiceStatus string
+		if err := db.QueryRowContext(ctx, `SELECT id::text, status FROM invoices WHERE merchant_id=$1 AND period=$2`, d.merchant, period).Scan(&invoiceID, &invoiceStatus); err != nil {
+			return res, err
+		}
+		if invoiceStatus == "open" {
+			body := fmt.Sprintf("Your %s subscription invoice is ready: %s %.2f. Keep sufficient wallet balance for automatic collection.", period, currency, float64(d.fee)/100)
+			if _, err := db.ExecContext(ctx, `INSERT INTO merchant_notifications (merchant_id,type,title,body,dedupe_key)
+				VALUES ($1,'billing','Subscription invoice ready',$2,$3) ON CONFLICT (merchant_id,dedupe_key) DO NOTHING`,
+				d.merchant, body, "invoice-issued:"+invoiceID); err != nil {
+				return res, err
+			}
+		}
 	}
 	// collect everything still open for this period
 	open, err := db.QueryContext(ctx, `SELECT id FROM invoices WHERE period=$1 AND status='open' ORDER BY merchant_id`, period)
@@ -203,6 +219,12 @@ func TryCollect(ctx context.Context, db *sql.DB, invoiceID string) (bool, error)
 		if _, err := webhook.Enqueue(ctx, tx, inv.MerchantID, "invoice.paid", inv); err != nil {
 			return err
 		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO merchant_notifications (merchant_id,type,title,body,dedupe_key)
+			VALUES ($1,'billing','Subscription payment received',$2,$3)
+			ON CONFLICT (merchant_id,dedupe_key) DO NOTHING`,
+			inv.MerchantID, fmt.Sprintf("Your %s subscription invoice has been paid successfully.", inv.Period), "invoice-paid:"+inv.ID); err != nil {
+			return err
+		}
 		paid = true
 		return tx.Commit()
 	}()
@@ -211,6 +233,21 @@ func TryCollect(ctx context.Context, db *sql.DB, invoiceID string) (bool, error)
 	}
 	if insufficient {
 		_, err = db.ExecContext(ctx, `UPDATE invoices SET attempts=attempts+1, last_attempt_at=now() WHERE id::text=$1 AND status='open'`, invoiceID)
+		if err != nil {
+			return false, err
+		}
+		var merchantID, period, currency string
+		var fee int64
+		if err = db.QueryRowContext(ctx, `SELECT merchant_id,period,currency,subscription_fee FROM invoices WHERE id::text=$1 AND status='open'`, invoiceID).Scan(&merchantID, &period, &currency, &fee); err != nil {
+			return false, err
+		}
+		// RetryOpen runs daily; one reminder per invoice per EAT calendar day avoids
+		// spamming merchants while still reminding them after each failed retry.
+		reminderKey := "invoice-failed:" + invoiceID + ":" + time.Now().In(reports.Location).Format("2006-01-02")
+		body := fmt.Sprintf("We couldn't collect your %s subscription invoice (%s %.2f). Please top up your PayFlow wallet; we'll retry automatically.", period, currency, float64(fee)/100)
+		_, err = db.ExecContext(ctx, `INSERT INTO merchant_notifications (merchant_id,type,title,body,dedupe_key)
+			VALUES ($1,'billing','Subscription payment needs attention',$2,$3)
+			ON CONFLICT (merchant_id,dedupe_key) DO NOTHING`, merchantID, body, reminderKey)
 		metrics.Default.Inc("payflow_invoices_unpaid_total")
 		return false, err
 	}
