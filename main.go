@@ -196,7 +196,7 @@ func run(ctx context.Context, cfg config.Config, role string, log *slog.Logger) 
 			ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second,
 		}
 		log.Info("listening", "addr", ln.Addr().String(), "role", role)
-		fmt.Fprint(os.Stderr, banner(runtime.GOOS, cfg.HTTPAddr, cfg.AdminToken, cfg.ProviderMode != "daraja"))
+		// Do not print the admin token in startup output or deployment logs.
 		go func() {
 			if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 				log.Error("http server", "err", err)
